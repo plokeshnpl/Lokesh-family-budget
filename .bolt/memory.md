@@ -22,16 +22,17 @@
 
 ## Decisions, constraints & rationale
 
-- Existing Supabase project was empty (no tables, no app source beyond shell) — schema was created from scratch with user-default approval; nothing pre-existing to preserve.
+- Existing Supabase project was empty (no tables, no app source beyond shell) — schema created from scratch with user-default approval; nothing pre-existing to preserve.
 - Only new tables created; never recreate or delete existing tables. Major DB changes require explanation + user approval first.
-- Every table has Row Level Security scoped to family membership — the only advisory finding is the intentional signed-in-only invite-code join function.
+- Every table has Row Level Security scoped to family membership. A Postgres policy recursion error ("infinite recursion detected in policy for relation family_members") was hit and fixed: membership checks now go through a single security-definer helper function that all RLS policies call, avoiding self-referential policy loops. Security posture unchanged.
+- PWA registration code had a bug (called a non-existent browser function for offline-install registration) — fixed alongside the RLS error.
 - App uses only the Supabase public anon key; secret keys/credentials must never be exposed. Access is database-enforced, not client-enforced.
 - Credit-card bill payments modeled as transfers, not expenses, to avoid double-counting spending.
-- Build passes; app not yet verified by live click-through — user asked to test with a real transaction.
+- Build passes; app not yet verified by live click-through — user asked to test with a real transaction. Auth signup was blocked by the RLS recursion error and is awaiting retest after the fix.
 
 ## Open questions & assumptions
 
 - Assume a two-member family only; no role hierarchy beyond workspace creator vs. invited member.
-- Live runtime behavior (auth flow end-to-end, RLS in practice, PWA install) is unverified on device — pending user testing.
+- Live runtime behavior (auth flow end-to-end post-fix, RLS in practice, PWA install) unverified on device — pending user testing.
 - Invite-code revocation/regeneration and member removal flows may not exist yet.
 - No confirmation yet whether user wants multi-currency, recurring transactions, or notifications; not built.
