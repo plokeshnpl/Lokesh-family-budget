@@ -26,11 +26,11 @@ export function AppProvider({ children }) {
       return
     }
     setMembershipLoading(true)
-    const { data, error } = await supabase
-      .from('family_members')
-      .select('*, family:families(*)')
-      .eq('user_id', user.id)
-      .maybeSingle()
+   const { data, error } = await supabase
+  .from('profiles')
+  .select('*, family:families(*)')
+  .eq('id', user.id)
+  .maybeSingle()
     if (!error) setMembership(data)
     setMembershipLoading(false)
   }, [])
